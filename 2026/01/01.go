@@ -27,7 +27,10 @@ func main() {
 		counts[id]++
 	}
 
-	sorted := slices.SortedFunc(maps.Keys(counts), func(a, b int) int { return -cmp.Compare(counts[a], counts[b]) })
+	sorted := slices.SortedFunc(
+		maps.Keys(counts),
+		func(a, b int) int { return -cmp.Compare(counts[a], counts[b]) },
+	)
 
 	log.Part1(ints.Product(sorted[:3]...))
 
