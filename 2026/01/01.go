@@ -32,5 +32,5 @@ func main() {
 	log.Part1(ints.Product(sorted[:3]...))
 
 	// Part 2
-	log.Part2(nil)
+	log.Part2(ints.Product(sorted[len(sorted)-3:]...))
 }
