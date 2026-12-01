@@ -35,6 +35,43 @@ func logSkip(path string, reason string) {
 	log.Printf("🔵 Skipping %s: %s", path, reason)
 }
 
+func validDay(year int, month time.Month, day int) bool {
+	if day <= 0 {
+		return false
+	}
+	if month != time.December {
+		return false
+	}
+	if year < 2015 {
+		return false
+	}
+
+	nowYear, nowMonth, nowDay := now.Date()
+	if year > nowYear {
+		return false
+
+	} else if year == nowYear {
+		if month > nowMonth {
+			return false
+
+		} else if month == nowMonth {
+			if day > nowDay {
+				return false
+			}
+		}
+	}
+
+	if year <= 2024 {
+		if day > 25 {
+			return false
+		}
+	} else if day > 12 {
+		return false
+	}
+
+	return true
+}
+
 func prepDay() (int, int, error) {
 	args := os.Args[1:]
 	if len(args) > 2 {
@@ -43,7 +80,7 @@ func prepDay() (int, int, error) {
 
 	year, month, day := now.Date()
 
-	if month != time.December || day > 25 {
+	if !validDay(year, month, day) {
 		day = 0
 	}
 
@@ -61,7 +98,6 @@ func prepDay() (int, int, error) {
 		if err != nil {
 			return 0, 0, fmt.Errorf("invalid day argument: %w", err)
 		}
-		args = args[1:]
 	}
 
 	return year, day, nil
@@ -222,18 +258,13 @@ func main() {
 		os.Exit(1)
 		return
 	}
-	if year < 2015 || year > 3000 {
-		log.Printf("🔴 Invalid year %d", year)
-		os.Exit(1)
-		return
-	}
 	if day == 0 {
 		log.Println("🔴 Please specify which day to preprare")
 		os.Exit(1)
 		return
 	}
-	if day < 0 || day > 25 {
-		log.Printf("🔴 Invalid day %d", day)
+	if !validDay(year, time.December, day) {
+		log.Printf("🔴 Invalid day %d/%d", year, day)
 		os.Exit(1)
 		return
 	}

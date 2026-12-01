@@ -21,7 +21,7 @@ if [ ! -f "$DIR/$INPUT" ]; then
 		make "$PREP"
 	fi
 
-	"$PREP"
+	"$PREP" "$YEAR" "$DAY"
 
 	if $(which code >/dev/null); then
 		code "$DIR/$DAY.go" "$DIR/test.txt"
