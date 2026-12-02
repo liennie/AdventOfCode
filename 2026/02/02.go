@@ -32,5 +32,19 @@ func main() {
 	log.Part1(pos)
 
 	// Part 2
-	log.Part2(nil)
+	counts := map[string]int{}
+	for _, pc := range prog {
+		counts[pc]++
+	}
+
+	total := 0
+	shift := 0
+	for i, c := range strings.Split("rvbgyo", "") {
+		if cnt := counts[c]; cnt > 0 {
+			total += cnt*6 - (i - shift)
+			shift = i
+		}
+	}
+
+	log.Part2(total)
 }
