@@ -43,5 +43,26 @@ func main() {
 	log.Part1(squares)
 
 	// Part 2
-	log.Part2(nil)
+	squares = 0
+	for _, min := range trees {
+		for _, max := range trees {
+			if min == max {
+				continue
+			}
+
+			vec := max.Sub(min)
+			if vec.ManhattanLen()%2 == 1 {
+				continue
+			}
+
+			c1 := min.Add(vec.Add(vec.Rot90(-1)).Div(space.Point{X: 2, Y: 2}))
+			c2 := min.Add(vec.Add(vec.Rot90(1)).Div(space.Point{X: 2, Y: 2}))
+
+			if grid[c1] == '#' && grid[c2] == '#' {
+				squares++
+			}
+		}
+	}
+	squares /= 4
+	log.Part2(squares)
 }
