@@ -24,6 +24,36 @@ func parse(filename string) [][]rune {
 	})
 }
 
+func shortestSeq(code []rune) []rune {
+length:
+	for l := 1; l <= len(code); l++ {
+		seq := slices.Repeat([]rune{'?'}, l)
+
+		for i, r := range code {
+			if r == '?' {
+				continue
+			}
+
+			if seq[i%len(seq)] == '?' {
+				seq[i%len(seq)] = r
+				continue
+			}
+
+			if seq[i%len(seq)] == r {
+				continue
+			}
+
+			continue length
+		}
+
+		// log.Printf("%s %d %s", string(code), l, string(seq))
+		return seq
+	}
+
+	evil.Panic("this should not happen")
+	return nil
+}
+
 func main() {
 	defer evil.Recover(log.Err)
 	filename := load.Filename()
@@ -33,34 +63,10 @@ func main() {
 	// Part 1
 	total := 0
 	for _, code := range codes {
-	length:
-		for l := 1; l <= len(code); l++ {
-			seq := slices.Repeat([]rune{'?'}, l)
-
-			for i, r := range code {
-				if r == '?' {
-					continue
-				}
-
-				if seq[i%len(seq)] == '?' {
-					seq[i%len(seq)] = r
-					continue
-				}
-
-				if seq[i%len(seq)] == r {
-					continue
-				}
-
-				continue length
-			}
-
-			// log.Printf("%s %d %s", string(code), l, string(seq))
-			total += l
-			break
-		}
+		total += len(shortestSeq(code))
 	}
 	log.Part1(total)
 
 	// Part 2
-	log.Part2(nil)
+	log.Part2(len(shortestSeq(slices.Concat(codes...))))
 }
