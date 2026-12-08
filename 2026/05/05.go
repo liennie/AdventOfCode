@@ -147,7 +147,29 @@ func main() {
 	}
 
 	log.Part1(ints.SumSeq(numbers.All()))
+	buttons = buttons[:len(buttons)-1]
 
 	// Part 2
-	log.Part2(nil)
+	numbers = set.New(0)
+
+	prevLen := 0
+	for len(numbers) != prevLen {
+		prevLen = len(numbers)
+
+		next := make([]int, 0, len(numbers)*len(buttons))
+		for n := range numbers {
+			for _, b := range buttons {
+				n := b.apply(n)
+				if n > 9999 {
+					continue
+				}
+
+				next = append(next, n)
+			}
+		}
+
+		numbers.Add(next...)
+	}
+
+	log.Part2(ints.SumSeq(numbers.All()))
 }
