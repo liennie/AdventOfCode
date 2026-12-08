@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"path/filepath"
 	"strings"
 
 	"github.com/liennie/AdventOfCode/pkg/evil"
@@ -37,6 +39,86 @@ func parse(filename string) map[int]set.Set[int] {
 	}
 
 	return conns
+}
+
+func translate(system map[space.Point]int, v space.Point) map[space.Point]int {
+	res := make(map[space.Point]int, len(system))
+	for c, id := range system {
+		res[c.Add(v)] = id
+	}
+	return res
+}
+
+func rotate(system map[space.Point]int, pivot space.Point) map[space.Point]int {
+	res := make(map[space.Point]int, len(system))
+	for c, id := range system {
+		res[c.Sub(pivot).Rot90(1).Add(pivot)] = id
+	}
+	return res
+}
+
+func flip(system map[space.Point]int, pivot space.Point) map[space.Point]int {
+	res := make(map[space.Point]int, len(system))
+	for c, id := range system {
+		res[c.Sub(pivot).Mul(space.Point{X: -1, Y: 1}).Add(pivot)] = id
+	}
+	return res
+}
+
+func correct(system map[space.Point]int, target map[int]space.Point) bool {
+	for id, c := range target {
+		if system[c] != id {
+			return false
+		}
+	}
+	return true
+}
+
+func reposition(system map[space.Point]int, target map[int]space.Point) map[space.Point]int {
+	if len(target) == 0 {
+		return system
+	}
+
+	pivot := space.Point{}
+	pivotID := 0
+	for id, c := range target {
+		pivot = c
+		pivotID = id
+		break
+	}
+
+	for c, id := range system {
+		if id == pivotID {
+			system = translate(system, pivot.Sub(c))
+			break
+		}
+	}
+
+	if correct(system, target) {
+		return system
+	}
+
+	for range 3 {
+		system = rotate(system, pivot)
+		if correct(system, target) {
+			return system
+		}
+	}
+
+	system = flip(system, pivot)
+	if correct(system, target) {
+		return system
+	}
+
+	for range 3 {
+		system = rotate(system, pivot)
+		if correct(system, target) {
+			return system
+		}
+	}
+
+	evil.Panic("could not find the correct position")
+	return system
 }
 
 func main() {
@@ -109,5 +191,25 @@ func main() {
 	log.Part1(system[space.Point{X: l / 2, Y: l / 2}])
 
 	// Part 2
-	log.Part2(nil)
+	target := map[int]space.Point{}
+	targetID := 0
+	switch filepath.Base(filename) {
+	case "test.txt":
+		target[1] = space.Point{X: 11, Y: 20}
+		target[2] = space.Point{X: 10, Y: 22}
+		target[3] = space.Point{X: 12, Y: 20}
+		targetID = 7
+
+	case "input.txt":
+		target[1] = space.Point{X: 47, Y: 30}
+		target[2] = space.Point{X: 29, Y: 59}
+		target[3] = space.Point{X: 56, Y: 35}
+		targetID = 2026
+	}
+
+	for c, id := range reposition(system, target) {
+		if id == targetID {
+			log.Part2(fmt.Sprintf("%d,%d", c.X, c.Y))
+		}
+	}
 }
