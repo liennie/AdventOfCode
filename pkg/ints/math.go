@@ -33,6 +33,12 @@ func Pow(n, exp int) int {
 	return res
 }
 
+func Sqrt(i int) int {
+	sq := int(math.Sqrt(float64(i)))
+	evil.Assert(sq*sq == i, "%d is not a square number", i)
+	return sq
+}
+
 func Clamp(a, min, max int) int {
 	if a < min {
 		return min

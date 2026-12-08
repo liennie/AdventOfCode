@@ -23,20 +23,6 @@ func Comb[T any](s []T) iter.Seq[[]T] {
 	}
 }
 
-func Uniq[T comparable](s iter.Seq[T]) iter.Seq[T] {
-	return func(yield func(T) bool) {
-		d := map[T]struct{}{}
-		for v := range s {
-			if _, ok := d[v]; !ok {
-				d[v] = struct{}{}
-				if !yield(v) {
-					return
-				}
-			}
-		}
-	}
-}
-
 func Choose(n, k int) int {
 	evil.Assert(0 <= k && k <= n && n >= 0, "choose: invalid args n=%d k=%d", n, k)
 
