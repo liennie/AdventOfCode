@@ -221,10 +221,7 @@ func main() {
 		index(board, p, id)
 	}
 	remaining := id
-	printBoard(board)
-	fmt.Println()
 
-	steps := 0
 	changed = true
 	for changed {
 		changed = false
@@ -273,12 +270,9 @@ func main() {
 			}
 
 			if *t != old {
-				steps++
 				changed = true
 			}
 		}
 	}
-	printBoard(board)
-	log.Print(steps)
 	log.Part2(printTime(board))
 }
