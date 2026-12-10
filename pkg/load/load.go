@@ -141,3 +141,13 @@ func Grid(filename string, cb func(p space.Point, r rune)) {
 		y++
 	}
 }
+
+func GridFromLines(lines <-chan string, cb func(p space.Point, r rune)) {
+	y := 0
+	for line := range lines {
+		for x, r := range line {
+			cb(space.Point{X: x, Y: y}, r)
+		}
+		y++
+	}
+}
