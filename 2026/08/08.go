@@ -1,7 +1,7 @@
 package main
 
 import (
-	"slices"
+	"math"
 	"strings"
 
 	"github.com/liennie/AdventOfCode/pkg/channel"
@@ -14,6 +14,27 @@ type password struct {
 	seed   string
 	start  int
 	length int
+}
+
+func (p password) sourcePos(dst int) int {
+	n := int(math.Ceil((math.Sqrt(1+8*float64(dst-len(p.seed))) - 1) / 2))
+	l := (n*n+n)/2 + len(p.seed)
+	return n + (l - dst)
+}
+
+func (p password) letterAt(n int) rune {
+	if (n - 1) < len(p.seed) {
+		return rune(p.seed[n-1])
+	}
+	return p.letterAt(p.sourcePos(n))
+}
+
+func (p password) compute() string {
+	res := make([]rune, p.length)
+	for i := range res {
+		res[i] = p.letterAt(p.start + i)
+	}
+	return string(res)
 }
 
 func parse(filename string) password {
@@ -48,14 +69,9 @@ func main() {
 	password := parse(filename)
 
 	// Part 1
-	pwd := password.seed
-	for n := 0; len(pwd) < password.start+password.length-1; n++ {
-		cut := []rune(pwd[n : n+1+n])
-		slices.Reverse(cut)
-		pwd = pwd + string(cut)
-	}
-	log.Part1(pwd[password.start-1 : password.start+password.length-1])
+	log.Part1(password.compute())
 
 	// Part 2
-	log.Part2(nil)
+	password.start += 100000000000000
+	log.Part2(password.compute())
 }
