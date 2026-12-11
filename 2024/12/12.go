@@ -35,7 +35,7 @@ func perimeter(region set.Set[space.Point]) int {
 }
 
 func sides(region set.Set[space.Point]) int {
-	fences := map[space.Point3]set.RangeSet{}
+	fences := map[space.Point3]*set.RangeSet{}
 
 	for p := range region {
 		for d := range space.Orthogonal() {
@@ -58,7 +58,7 @@ func sides(region set.Set[space.Point]) int {
 			}
 
 			if fences[k] == nil {
-				fences[k] = set.RangeSet{}
+				fences[k] = set.NewRangeSet()
 			}
 
 			if horizontal {
@@ -71,7 +71,7 @@ func sides(region set.Set[space.Point]) int {
 
 	total := 0
 	for _, rs := range fences {
-		total += len(rs)
+		total += rs.Count()
 	}
 	return total
 }

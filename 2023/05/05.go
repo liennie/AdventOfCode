@@ -79,7 +79,7 @@ func main() {
 	log.Part1(min)
 
 	// Part 2
-	seedSet := set.RangeSet{}
+	seedSet := set.NewRangeSet()
 	for i := 1; i < len(seeds); i += 2 {
 		seedSet.Add(set.Range{Min: seeds[i-1], Max: seeds[i-1] + seeds[i] - 1})
 	}
@@ -87,8 +87,8 @@ func main() {
 	numSet := seedSet
 	for _, m := range maps {
 		rem := numSet.Clone()
-		next := set.RangeSet{}
-		for seedRange := range numSet {
+		next := set.NewRangeSet()
+		for seedRange := range numSet.All() {
 			for r, start := range m {
 				i := seedRange.Intersection(r)
 				if i.Len() > 0 {
@@ -100,13 +100,13 @@ func main() {
 				}
 			}
 		}
-		for r := range rem {
+		for r := range rem.All() {
 			next.Add(r)
 		}
 		numSet = next
 	}
 	min = math.MaxInt
-	for r := range numSet {
+	for r := range numSet.All() {
 		if r.Min < min {
 			min = r.Min
 		}

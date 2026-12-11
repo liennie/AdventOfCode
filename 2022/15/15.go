@@ -48,7 +48,7 @@ func main() {
 
 	// Part 1
 	const line = 2000000
-	rs := set.RangeSet{}
+	rs := set.NewRangeSet()
 	for _, sensor := range sensors {
 		d := sensor.beacon.Sub(sensor.pos).ManhattanLen()
 		h := ints.Abs(line - sensor.pos.Y)
@@ -68,7 +68,7 @@ func main() {
 	const max = 4000000
 lines:
 	for line := 0; line <= max; line++ {
-		rs := set.RangeSet{}
+		rs := set.NewRangeSet()
 		for _, sensor := range sensors {
 			d := sensor.beacon.Sub(sensor.pos).ManhattanLen()
 			h := ints.Abs(line - sensor.pos.Y)
@@ -80,15 +80,15 @@ lines:
 		rs.Clamp(set.Range{Min: 0, Max: max})
 
 		if rs.Len() < max+1 {
-			rem := set.RangeSet{}
+			rem := set.NewRangeSet()
 			rem.Add(set.Range{Min: 0, Max: max})
-			for o := range rs {
+			for o := range rs.All() {
 				rem.Remove(o)
 			}
-			if len(rem) != 1 {
+			if rem.Count() != 1 {
 				evil.Panic("oh no")
 			}
-			for r := range rem {
+			for r := range rem.All() {
 				if r.Len() != 1 {
 					evil.Panic("oh no again")
 				}

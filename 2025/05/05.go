@@ -10,11 +10,11 @@ import (
 	"github.com/liennie/AdventOfCode/pkg/set"
 )
 
-func parse(filename string) (set.RangeSet, []int) {
+func parse(filename string) (*set.RangeSet, []int) {
 	ch := load.Blocks(filename)
 	defer channel.Drain(ch)
 
-	ranges := set.RangeSet{}
+	ranges := set.NewRangeSet()
 	for line := range <-ch {
 		min, max, ok := strings.Cut(line, "-")
 		evil.Assert(ok, "invalid format %q", line)

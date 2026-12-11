@@ -13,7 +13,7 @@ import (
 
 type instruction interface {
 	apply(int) int
-	rev(set.RangeSet) set.RangeSet
+	rev(*set.RangeSet) *set.RangeSet
 }
 
 type addInstruction int
@@ -22,9 +22,9 @@ func (i addInstruction) apply(acc int) int {
 	return acc + int(i)
 }
 
-func (i addInstruction) rev(acc set.RangeSet) set.RangeSet {
-	res := set.RangeSet{}
-	for r := range acc {
+func (i addInstruction) rev(acc *set.RangeSet) *set.RangeSet {
+	res := set.NewRangeSet()
+	for r := range acc.All() {
 		res.Add(set.Range{
 			Min: r.Min - int(i),
 			Max: r.Max - int(i),
@@ -43,9 +43,9 @@ func (i subInstruction) apply(acc int) int {
 	return int(i) - acc
 }
 
-func (i subInstruction) rev(acc set.RangeSet) set.RangeSet {
-	res := set.RangeSet{}
-	for r := range acc {
+func (i subInstruction) rev(acc *set.RangeSet) *set.RangeSet {
+	res := set.NewRangeSet()
+	for r := range acc.All() {
 		res.Add(set.Range{
 			Min: int(i) - r.Max,
 			Max: int(i) - r.Min,
@@ -70,12 +70,12 @@ func (i ltInstruction) apply(acc int) int {
 	return acc
 }
 
-func (i ltInstruction) rev(acc set.RangeSet) set.RangeSet {
-	res := set.RangeSet{}
-	for r := range acc {
+func (i ltInstruction) rev(acc *set.RangeSet) *set.RangeSet {
+	res := set.NewRangeSet()
+	for r := range acc.All() {
 		res.Add(r.Intersection(set.Range{Min: i.threshold, Max: math.MaxInt}))
 	}
-	for r := range i.next.rev(acc) {
+	for r := range i.next.rev(acc).All() {
 		res.Add(r.Intersection(set.Range{Min: math.MinInt, Max: i.threshold - 1}))
 	}
 	res.Fuse()
@@ -98,12 +98,12 @@ func (i gtInstruction) apply(acc int) int {
 	return acc
 }
 
-func (i gtInstruction) rev(acc set.RangeSet) set.RangeSet {
-	res := set.RangeSet{}
-	for r := range acc {
+func (i gtInstruction) rev(acc *set.RangeSet) *set.RangeSet {
+	res := set.NewRangeSet()
+	for r := range acc.All() {
 		res.Add(r.Intersection(set.Range{Min: math.MinInt, Max: i.threshold}))
 	}
-	for r := range i.next.rev(acc) {
+	for r := range i.next.rev(acc).All() {
 		res.Add(r.Intersection(set.Range{Min: i.threshold + 1, Max: math.MaxInt}))
 	}
 	res.Fuse()
@@ -166,10 +166,8 @@ func main() {
 	log.Part1(acc)
 
 	// Part 2
-	loc := set.RangeSet{}
-	loc.Add(set.Range{Min: 2026, Max: 2026})
+	loc := set.NewRangeSet(set.Range{Min: 2026, Max: 2026})
 	for j := len(instructions) - 1; j >= 0; j-- {
-		log.Printf("instruction %d len %d, rcnt %d", j, loc.Len(), len(loc))
 		i := instructions[j]
 		loc = i.rev(loc)
 	}
