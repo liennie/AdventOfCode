@@ -3,11 +3,13 @@ package main
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/liennie/AdventOfCode/pkg/evil"
 	"github.com/liennie/AdventOfCode/pkg/load"
 	"github.com/liennie/AdventOfCode/pkg/log"
+	"github.com/liennie/AdventOfCode/pkg/seq"
 	"github.com/liennie/AdventOfCode/pkg/set"
 )
 
@@ -23,14 +25,12 @@ func (i addInstruction) apply(acc int) int {
 }
 
 func (i addInstruction) rev(acc *set.RangeSet) *set.RangeSet {
-	res := set.NewRangeSet()
-	for r := range acc.All() {
-		res.Add(set.Range{
+	return set.CollectRangeSet(seq.Map(acc.All(), func(r set.Range) set.Range {
+		return set.Range{
 			Min: r.Min - int(i),
 			Max: r.Max - int(i),
-		})
-	}
-	return res
+		}
+	}))
 }
 
 func (i addInstruction) String() string {
@@ -44,14 +44,12 @@ func (i subInstruction) apply(acc int) int {
 }
 
 func (i subInstruction) rev(acc *set.RangeSet) *set.RangeSet {
-	res := set.NewRangeSet()
-	for r := range acc.All() {
-		res.Add(set.Range{
+	return set.CollectRangeSet(seq.Map(acc.All(), func(r set.Range) set.Range {
+		return set.Range{
 			Min: int(i) - r.Max,
 			Max: int(i) - r.Min,
-		})
-	}
-	return res
+		}
+	}))
 }
 
 func (i subInstruction) String() string {
@@ -71,13 +69,13 @@ func (i ltInstruction) apply(acc int) int {
 }
 
 func (i ltInstruction) rev(acc *set.RangeSet) *set.RangeSet {
-	res := set.NewRangeSet()
-	for r := range acc.All() {
-		res.Add(r.Intersection(set.Range{Min: i.threshold, Max: math.MaxInt}))
-	}
-	for r := range i.next.rev(acc).All() {
-		res.Add(r.Intersection(set.Range{Min: math.MinInt, Max: i.threshold - 1}))
-	}
+	res := acc.Clone()
+	res.Clamp(set.Range{Min: i.threshold, Max: math.MaxInt})
+
+	next := i.next.rev(acc)
+	next.Clamp(set.Range{Min: math.MinInt, Max: i.threshold - 1})
+	res.AddSeq(next.All())
+
 	res.Fuse()
 	return res
 }
@@ -99,13 +97,13 @@ func (i gtInstruction) apply(acc int) int {
 }
 
 func (i gtInstruction) rev(acc *set.RangeSet) *set.RangeSet {
-	res := set.NewRangeSet()
-	for r := range acc.All() {
-		res.Add(r.Intersection(set.Range{Min: math.MinInt, Max: i.threshold}))
-	}
-	for r := range i.next.rev(acc).All() {
-		res.Add(r.Intersection(set.Range{Min: i.threshold + 1, Max: math.MaxInt}))
-	}
+	res := acc.Clone()
+	res.Clamp(set.Range{Min: math.MinInt, Max: i.threshold})
+
+	next := i.next.rev(acc)
+	next.Clamp(set.Range{Min: i.threshold + 1, Max: math.MaxInt})
+	res.AddSeq(next.All())
+
 	res.Fuse()
 	return res
 }
@@ -167,8 +165,7 @@ func main() {
 
 	// Part 2
 	loc := set.NewRangeSet(set.Range{Min: 2026, Max: 2026})
-	for j := len(instructions) - 1; j >= 0; j-- {
-		i := instructions[j]
+	for _, i := range slices.Backward(instructions) {
 		loc = i.rev(loc)
 	}
 	log.Part2(loc.Len())

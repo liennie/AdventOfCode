@@ -14,7 +14,7 @@ type Set[T comparable] map[T]struct{}
 type String = Set[string]
 
 func New[T comparable](items ...T) Set[T] {
-	set := Set[T]{}
+	set := make(Set[T], len(items))
 	set.Add(items...)
 	return set
 }
