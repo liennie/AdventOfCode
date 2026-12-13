@@ -1,8 +1,16 @@
 package ints
 
+import (
+	"fmt"
+)
+
 type Frac struct {
 	N int
 	D int
+}
+
+func (f Frac) String() string {
+	return fmt.Sprintf("%d/%d", f.N, f.D)
 }
 
 func (f Frac) Add(other Frac) Frac {
